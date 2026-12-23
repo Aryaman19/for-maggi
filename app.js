@@ -126,7 +126,7 @@ keys.forEach(k=>{const b=document.createElement('button');b.innerHTML=pic(k);b.s
     const dx=e.left+e.width*.43-r.left-r.width/2,dy=e.top+e.height*.66-r.top-r.height/2;
     f.animate([{transform:'none'},{transform:`translate(${dx*.5}px,${dy-60}px) rotate(-20deg) scale(.9)`,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.12)`}],{duration:still?1:620,easing:'ease-in'}).onfinish=()=>{
       f.remove();$('#eater').classList.add('chomp');const li=document.createElement('li');li.innerHTML=`<b>${esc(C.food[k][0])}</b>${esc(C.food[k][1])}`;$('#bill ul').append(li);eaten++;
-      total.textContent=eaten==keys.length?`Total: nothing. ${C.from} is paying.`:'Anything else?';
+      total.textContent=eaten==keys.length?'Total: nothing. Birthday girls never pay.':'Anything else?';
       setTimeout(()=>{$('#eater').classList.remove('chomp')},900)}};
   $('#tray').append(b)});
 
@@ -236,8 +236,8 @@ function boxStage(){show(`<h2>Three gifts, all yours</h2><p class="lead">Open an
 function reveal(i){
   const o=$('.inside',stage);
   o.innerHTML=(i==1?`<div class="g-star">${pic('star')}<div><h3>A star with your name on it</h3><p>${esc(G.star)}</p></div></div>`
-  :i==2?`<h3>Your official ID</h3><div class="idc">${pic('idcard')}<strong>The Birthday Girl</strong><span class="ph"><img src="photos/id.jpg" alt=""></span><dl>${G.id.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><em>Signed, ${esc(C.from)}</em></div>`
-  :`<h3>A coupon book from ${esc(C.from)}</h3><p class="lead">Tap one when you want to use it. He has to say yes.</p><div class="cps">${G.coupons.map(c=>`<button class="cp">${pic('ticket')}<b>${esc(c[0])}<small>${esc(c[1])}</small></b><u>Tap to use</u><i>Redeemed</i></button>`).join('')}</div>`)
+  :i==2?`<h3>Your official ID</h3><div class="idc">${pic('idcard')}<strong>The Birthday Girl</strong><span class="ph"><img src="photos/id.jpg" alt=""></span><dl>${G.id.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><em>Certified one of a kind</em></div>`
+  :`<h3>A coupon book for ${esc(C.nickname)}</h3><p class="lead">Tap one whenever you feel like it. No permission needed.</p><div class="cps">${G.coupons.map(c=>`<button class="cp">${pic('ticket')}<b>${esc(c[0])}<small>${esc(c[1])}</small></b><u>Tap to use</u><i>Redeemed</i></button>`).join('')}</div>`)
   +(opened.size==3?`<p class="all">That's all three. None of them expire.</p>`:'');
   const im=$('.ph img',o);if(im)im.onerror=()=>{im.src='art/bsun.webp'};
   $$('.cp',o).forEach((c,k)=>{if(used.has(k))c.classList.add('used');c.onclick=()=>{if(used.has(k)){used.delete(k);c.classList.remove('used')}else{used.add(k);c.classList.add('used');clunk()}}});

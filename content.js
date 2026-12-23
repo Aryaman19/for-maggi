@@ -71,9 +71,9 @@ const CONTENT = {
     id: [["Name", "Meghana"], ["Also known as", "Maggi"], ["Born on", "24 December"], ["Occupation", "Human sunshine"], ["Runs on", "Matcha and tiramisu"], ["Valid until", "Forever"]],
     // title, then the small line under it
     coupons: [
-      ["You were right", "He says it out loud. No arguments."],
-      ["One whole evening", "Phone away, all yours."],
-      ["One craving delivered", "At any hour of the night."]
+      ["You are always right", "Valid today, tomorrow and forever."],
+      ["Queen for the day", "Your plans, your playlist, your rules."],
+      ["One extra dessert", "Tiramisu counts. So does matcha."]
     ]
   },
 
