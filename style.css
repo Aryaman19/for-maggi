@@ -44,7 +44,9 @@ body.day #stars{opacity:0}
 
 
 /* scrapbook pages */
-.page{position:relative;width:min(1040px,calc(100% - 24px));margin:0 auto clamp(70px,12vw,130px);padding:clamp(48px,7vw,84px) clamp(18px,6vw,76px);filter:drop-shadow(0 14px 0 #0d103059)}
+.page{position:relative;width:min(1040px,calc(100% - 24px));margin:0 auto clamp(70px,12vw,130px);padding:clamp(48px,7vw,84px) clamp(18px,6vw,76px)}
+.page::after{content:"";position:absolute;inset:0;z-index:-2;translate:0 14px;background:#0d103059;clip-path:var(--torn)}
+.page{isolation:isolate}
 .page::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--torn)}
 .page:nth-of-type(even){rotate:-.6deg}.page:nth-of-type(odd){rotate:.5deg}
 .lead{font-size:1.125rem;margin-top:.7rem;max-width:34ch}
@@ -174,7 +176,7 @@ body.day #petals{z-index:-1}
 #cake{aspect-ratio:681/764}
 .candle{width:9%;padding:0 1.9%}
 #env img{filter:drop-shadow(0 14px 12px #0d103066)}
-#tracks,#bill{filter:drop-shadow(0 8px 7px #2b235040)}
 @media(min-aspect-ratio:1/1){#wake{width:37svh!important;margin-left:-18.5svh!important;bottom:-3svh}.dj{width:26%}}
 .dj.low{top:auto;bottom:-15%;right:-2%}
 .candle{width:10.5%;padding:0 1.7%}
+.dj:not(.low){top:auto;bottom:-9%;width:22%;right:0}
