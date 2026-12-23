@@ -236,7 +236,7 @@ function reveal(i){
   const o=$('.inside',stage);
   o.innerHTML=(i==1?`<div class="g-star">${pic('star')}<div><h3>A star with your name on it</h3><p>${esc(G.star)}</p></div></div>`
   :i==2?`<h3>Your official ID</h3><div class="idc">${pic('idcard')}<strong>The Birthday Girl</strong><span class="ph"><img src="photos/id.jpg" alt=""></span><dl>${G.id.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><em>Signed, ${esc(C.from)}</em></div>`
-  :`<h3>A coupon book from ${esc(C.from)}</h3><p class="lead">Tap one when you want to use it. He has to say yes.</p><div class="cps">${G.coupons.map(c=>`<button class="cp">${pic('ticket')}<b>${esc(c)}</b><i>Redeemed</i></button>`).join('')}</div>`)
+  :`<h3>A coupon book from ${esc(C.from)}</h3><p class="lead">Tap one when you want to use it. He has to say yes.</p><div class="cps">${G.coupons.map(c=>`<button class="cp">${pic('ticket')}<b>${esc(c[0])}<small>${esc(c[1])}</small></b><u>Tap to use</u><i>Redeemed</i></button>`).join('')}</div>`)
   +(opened.size==3?`<p class="all">That's all three. None of them expire.</p>`:'');
   const im=$('.ph img',o);if(im)im.onerror=()=>{im.src='art/bsun.webp'};
   $$('.cp',o).forEach((c,k)=>{if(used.has(k))c.classList.add('used');c.onclick=()=>{if(used.has(k)){used.delete(k);c.classList.remove('used')}else{used.add(k);c.classList.add('used');clunk()}}});

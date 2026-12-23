@@ -67,7 +67,12 @@ const CONTENT = {
     wrong: ["Nope. Think birthday cake.", "Close your eyes and think of today.", "It's literally your day, Maggi."],
     star: "There are hundreds of stars in this sky. The brightest one is called Maggi now. Scroll up to the top and find it.",
     id: [["Name", "Meghana"], ["Also known as", "Maggi"], ["Born on", "24 December"], ["Occupation", "Human sunshine"], ["Runs on", "Matcha and tiramisu"], ["Valid until", "Forever"]],
-    coupons: ["One \"you were right\", no arguments", "One whole evening, phone away, all yours", "One craving delivered, at any hour"]
+    // title, then the small line under it
+    coupons: [
+      ["You were right", "He says it out loud. No arguments."],
+      ["One whole evening", "Phone away, all yours."],
+      ["One craving delivered", "At any hour of the night."]
+    ]
   },
 
   // Shown once the candles are out
