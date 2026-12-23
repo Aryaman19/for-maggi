@@ -93,6 +93,8 @@ wake.onclick=()=>{
   openUp(bloom,480);wake.setAttribute('aria-label','Sunflower');document.body.classList.add('open');document.body.classList.remove('locked');
   openT=performance.now();setTimeout(()=>shower(50,at(wake)),1500);$('#sound').hidden=false;unlock();load(0);
 };
+// a tap anywhere on the opening screen counts
+$('#hero').addEventListener('click',e=>{if(!document.body.classList.contains('open')&&!wake.contains(e.target))wake.click()});
 const at=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.3]};
 
 /* polaroids */
