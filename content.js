@@ -46,6 +46,8 @@ const CONTENT = {
   },
 
   // YouTube video ids (the part after watch?v=)
+  // The song that starts when she wakes the sunflower
+  startWith: "Sunflower, Vol. 6",
   songs: {
     hindi: [
       ["Khat",       "Navjot Ahuja",               "LUgpPmj6nR8"],

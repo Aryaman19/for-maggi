@@ -65,7 +65,7 @@ function music(on){
 }
 const mark=()=>{const on=playing||player.classList.contains('on');$('#sound').setAttribute('aria-pressed',on);$('#sound').setAttribute('aria-label',on?'Pause the music':'Play the music')};
 const tapeOn=()=>player.classList.contains('on');
-function tapePlay(){muted=false;if(cur<0){load(0);return}want=true;music(false);ytReady?yt.playVideo():loadYT()}
+function tapePlay(){muted=false;if(cur<0){load(firstSong());return}want=true;music(false);ytReady?yt.playVideo():loadYT()}
 function tapePause(){want=false;clearTimeout(check);ytReady&&yt.pauseVideo?.();music(false)}
 let muted=false,resume=false;
 $('#sound').onclick=()=>{if(tapeOn()||playing){muted=true;tapePause()}else tapePlay();setTimeout(mark,300)};
@@ -91,7 +91,7 @@ wake.onclick=()=>{
   if(document.body.classList.contains('open')){shower(26,at(wake));return}
   if(!ready()){hush=Date.now()+2500;setStage(bloom,1);wake.classList.add('nudge');$('#gateTitle').textContent='Nice try.';$('#gateSub').textContent='Come back at 12. I need my beauty sleep.';setTimeout(()=>{setStage(bloom,0);wake.classList.remove('nudge')},2400);return}
   openUp(bloom,480);wake.setAttribute('aria-label','Sunflower');document.body.classList.add('open');document.body.classList.remove('locked');
-  openT=performance.now();setTimeout(()=>shower(50,at(wake)),1500);$('#sound').hidden=false;unlock();load(0);
+  openT=performance.now();setTimeout(()=>shower(50,at(wake)),1500);$('#sound').hidden=false;unlock();load(firstSong());
 };
 // a tap anywhere on the opening screen counts
 $('#hero').addEventListener('click',e=>{if(!document.body.classList.contains('open')&&!wake.contains(e.target))wake.click()});
@@ -138,6 +138,7 @@ const rustle=(d=.55)=>{let k=0;noise(d,4200,.28,t=>{if(Math.random()<.004)k=.3+M
 /* mixtape: a real tape player. YouTube supplies the sound from inside it. */
 $('#deck').innerHTML=deck();
 const songs=[...C.songs.hindi,...C.songs.harry],player=$('.player'),slot=$('.slot'),now=$('#now');
+const firstSong=()=>Math.max(0,songs.findIndex(q=>q[0]==C.startWith));
 let cur=-1,yt=null,ytReady=false,want=false,check=0;
 $('.cas b').textContent=`${C.nickname}'s birthday mix`;now.textContent='Pick a song and press play.';
 [['Side A, for the feelings','hindi'],['Side B, for screaming along','harry']].forEach(([t,k])=>{
@@ -159,7 +160,7 @@ function load(i){
   setTimeout(()=>{$('.cas b').textContent=songs[i][0];slot.classList.remove('out');setTimeout(clunk,380)},still?0:520);
 }
 $$('.key').forEach(k=>k.onclick=()=>{const a=k.dataset.a;clunk();k.classList.add('down');setTimeout(()=>k.classList.remove('down'),180);
-  if(a=='play'){if(cur<0)load(0);else tapePlay()}
+  if(a=='play'){if(cur<0)load(firstSong());else tapePlay()}
   if(a=='pause')tapePause();
   if(a=='next')load((cur+1)%songs.length);if(a=='prev')load((cur-1+songs.length)%songs.length);
   if(a=='stop'){want=false;setTimeout(mark,100);clearTimeout(check);ytReady&&yt.stopVideo?.();player.classList.remove('on','help');slot.classList.add('out');cur=-1;$$('#tracks button').forEach(x=>x.classList.remove('now'));setTimeout(()=>{$('.cas b').textContent=`${C.nickname}'s birthday mix`;slot.classList.remove('out')},700);now.textContent='Pick a song and press play.'}});
