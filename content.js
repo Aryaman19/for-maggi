@@ -10,7 +10,7 @@ const CONTENT = {
   opensAt: "2026-12-24T00:00:00+05:30",
 
   // Put pictures in the "photos" folder named 1.jpg, 2.jpg ... 6.jpg
-  // Any that are missing show a doodle instead.
+  // Any that are missing show a painting instead. id.jpg is the picture on her ID card.
   photos: [
     { front: "main character",         back: "Every scene is better once you're in it." },
     { front: "this smile, please",     back: "Exhibit A. The jury has no further questions." },
@@ -57,6 +57,17 @@ const CONTENT = {
       ["Adore You",         "Harry Styles", "iquhBgM-Qv0"],
       ["Golden",            "Harry Styles", "enuYFtMHgfU"]
     ]
+  },
+
+  // The locked gift. The code is only a game, not real security: keep private things out of here.
+  gift: {
+    passcode: "2412",
+    hint: "The day the world got its favourite person.",
+    hint2: "Four digits. Day first, then month.",
+    wrong: ["Nope. Think birthday cake.", "Close your eyes and think of today.", "It's literally your day, Maggi."],
+    star: "There are hundreds of stars in this sky. The brightest one is called Maggi now. Scroll up to the top and find it.",
+    id: [["Name", "Meghana"], ["Also known as", "Maggi"], ["Born on", "24 December"], ["Occupation", "Human sunshine"], ["Runs on", "Matcha and tiramisu"], ["Valid until", "Forever"]],
+    coupons: ["One \"you were right\", no arguments", "One whole evening, phone away, all yours", "One craving delivered, at any hour"]
   },
 
   // Shown once the candles are out

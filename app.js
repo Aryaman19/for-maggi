@@ -204,6 +204,48 @@ async function closeLetter(){
 }
 env.onclick=openLetter;$('.x').onclick=closeLetter;$('.shutit').onclick=closeLetter;
 
+/* the gift: passcode, a kitten with a question, a parcel, three boxes */
+const G=C.gift,stage=$('#stage'),opened=new Set();let code='',miss=0,noes=0;
+const show=(html,cls)=>{stage.className=cls;stage.innerHTML=html;stage.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:still?1:380,easing:'ease-out'})};
+const burstAt=(el,n=36)=>{const r=el.getBoundingClientRect();shower(n,[r.left+r.width/2,r.top+r.height*.4])};
+function lockStage(){
+  show(`<h2>One more thing</h2><p class="lead">There is a gift in here, but it's locked.</p>
+  <div class="cols"><div class="keepsake">${pic('polaroid','frame')}<span class="pic"><img src="photos/4.jpg" alt=""></span>${pic('lock','padlock')}</div>
+  <div class="pad"><p class="hint">${esc(G.hint)}</p><p class="hint2">${esc(G.hint2)}</p><div class="dots" aria-hidden="true">${'<i></i>'.repeat(4)}</div>
+  <div class="keys">${[1,2,3,4,5,6,7,8,9,'<',0].map(k=>`<button data-k="${k}" aria-label="${k=='<'?'Delete':k}">${pic('key')}<b>${k=='<'?'\u232B\uFE0E':k}</b></button>`).join('')}</div></div></div>`,'s-lock');
+  $('.keepsake .pic img').onerror=e=>{e.target.src='art/p1.webp'};
+  $$('.keys button',stage).forEach(b=>b.onclick=()=>press(b.dataset.k));code='';
+}
+function press(k){
+  if(!stage.classList.contains('s-lock')||code.length>3&&k!='<')return;noise(.05,1500,.3,t=>(1-t)**4);
+  code=k=='<'?code.slice(0,-1):code+k;const d=$$('.dots i',stage);d.forEach((x,i)=>x.textContent=code[i]||'');
+  if(code.length<4)return;
+  if(code==G.passcode){$('.pad',stage).classList.add('ok');burstAt($('.padlock',stage),40);setTimeout(askStage,900)}
+  else{$('.hint',stage).textContent=G.wrong[Math.min(miss++,G.wrong.length-1)];$('.dots',stage).classList.add('no');setTimeout(()=>{$('.dots',stage).classList.remove('no');code='';d.forEach(x=>x.textContent='')},650)}
+}
+document.addEventListener('keydown',e=>{if(!stage.classList.contains('s-lock')||!/^(\d|Backspace)$/.test(e.key))return;const r=stage.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)press(e.key=='Backspace'?'<':e.key)});
+function askStage(){show(`<h2>Please accept this gift</h2>${pic('cat','kitty')}<div class="yn"><button class="yes">Yes</button><button class="nope" style="scale:${Math.max(.35,1-noes*.22)}">No</button></div>`,'s-ask');
+  $('.yes',stage).onclick=()=>{$('.kitty',stage).src='art/catyes.webp';$('h2',stage).textContent='Best decision today';$('.yn',stage).style.visibility='hidden';burstAt($('.kitty',stage));setTimeout(parcelStage,1500)};
+  $('.nope',stage).onclick=()=>{noes++;show(`<h2>${['How dare you.','Again? Really?','I have all night, Maggi.'][Math.min(noes-1,2)]}</h2>${pic('catno','kitty huff')}<div class="yn"><button class="yes">Try again</button></div>`,'s-ask');$('.yes',stage).onclick=askStage}}
+function parcelStage(){show(`<h2>A parcel for ${esc(C.nickname)}</h2><button class="parcel" aria-label="Unwrap the parcel">${pic('parcel')}</button><p class="lead">Tap to unwrap it.</p>`,'s-parcel');
+  $('.parcel',stage).onclick=e=>{const b=e.currentTarget;b.disabled=true;rustle(.7);b.classList.add('rip');burstAt(b,50);setTimeout(boxStage,850)}}
+function boxStage(){show(`<h2>Three gifts, all yours</h2><p class="lead">Open any one. Then open the others too.</p><div class="boxes">${[1,2,3].map(i=>`<button data-b="${i}" aria-label="Gift ${i}">${pic('box'+i,'shutbox')}${pic('boxopen','openbox')}</button>`).join('')}</div><div class="inside"></div>`,'s-boxes');
+  $$('.boxes button',stage).forEach(b=>b.onclick=()=>{const i=+b.dataset.b;if(!opened.has(i)){opened.add(i);b.classList.add('open');rustle(.4);burstAt(b,14)}
+    $$('.boxes button',stage).forEach(x=>x.classList.toggle('pick',x==b));reveal(i)})}
+function reveal(i){
+  const o=$('.inside',stage);
+  o.innerHTML=(i==1?`<div class="g-star">${pic('star')}<div><h3>A star with your name on it</h3><p>${esc(G.star)}</p></div></div>`
+  :i==2?`<h3>Your official ID</h3><div class="idc">${pic('idcard')}<strong>The Birthday Girl</strong><span class="ph"><img src="photos/id.jpg" alt=""></span><dl>${G.id.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><em>Signed, ${esc(C.from)}</em></div>`
+  :`<h3>A coupon book from ${esc(C.from)}</h3><p class="lead">Tap one when you want to use it. He has to say yes.</p><div class="cps">${G.coupons.map(c=>`<button class="cp">${pic('ticket')}<b>${esc(c)}</b><i>Redeemed</i></button>`).join('')}</div>`)
+  +(opened.size==3?`<p class="all">That's all three. None of them expire.</p>`:'');
+  const im=$('.ph img',o);if(im)im.onerror=()=>{im.src='art/bsun.webp'};
+  $$('.cp',o).forEach((c,k)=>{if(used.has(k))c.classList.add('used');c.onclick=()=>{if(used.has(k)){used.delete(k);c.classList.remove('used')}else{used.add(k);c.classList.add('used');clunk()}}});
+  if(i==1&&!$('.named')){const n=document.createElement('div');n.className='named';n.innerHTML=`<i></i><span>${esc(C.nickname)}</span>`;$('#sky').append(n)}
+  o.animate([{opacity:0,transform:'translateY(-30px) scale(.85)'},{opacity:1,transform:'none'}],{duration:still?1:520,easing:'cubic-bezier(.3,1.5,.5,1)'});
+  setTimeout(()=>o.scrollIntoView({behavior:still?'auto':'smooth',block:'nearest'}),120);
+}
+const used=new Set();lockStage();
+
 /* finale */
 $('#cake').innerHTML=cake();
 const W=innerWidth,field=[];
