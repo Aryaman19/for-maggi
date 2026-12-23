@@ -35,9 +35,9 @@ function frame(t){
     if(shoot){shoot.l+=.02*dt;const X=shoot.x+shoot.l*320,Y=shoot.y+shoot.l*130;sx.globalAlpha=Math.max(0,1-shoot.l);const g=sx.createLinearGradient(X-90,Y-37,X,Y);g.addColorStop(0,'#fff0');g.addColorStop(1,'#fff');sx.strokeStyle=g;sx.lineWidth=2.5;sx.beginPath();sx.moveTo(X-90,Y-37);sx.lineTo(X,Y);sx.stroke();if(shoot.l>=1)shoot=null}
   }
   if(openT&&scrollY<nh){
-    nx.clearRect(0,0,nw,nh);const e=(t-openT)/1000;nx.globalAlpha=Math.min(.5,Math.max(0,(e-1.4)*.3));nx.fillStyle='#a9b4ff';nx.font=`${nameAt[0]}px Brush`;nx.textAlign='center';nx.textBaseline='middle';nx.fillText(C.name,nw/2,nameAt[1]);
+    nx.clearRect(0,0,nw,nh);const day=document.body.classList.contains('day');const e=(t-openT)/1000;nx.globalAlpha=Math.min(.5,Math.max(0,(e-1.4)*.3));nx.fillStyle=day?'#2b2350':'#a9b4ff';if(day)nx.globalAlpha=1;nx.font=`${nameAt[0]}px Brush`;nx.textAlign='center';nx.textBaseline='middle';nx.fillText(C.name,nw/2,nameAt[1]);
     for(const q of dots){let k=still?1:Math.min(1,Math.max(0,(e-q.d)/1.5));k=1-(1-k)**4;const x=q.ox+(q.x-q.ox)*k,y=q.oy+(q.y-q.oy)*k;
-      nx.globalAlpha=(.72+.28*Math.sin(s*2+q.p))*Math.min(1,k+.2);nx.fillStyle=q.p>4?'#ffe08a':'#fff';
+      nx.globalAlpha=(.72+.28*Math.sin(s*2+q.p))*Math.min(1,k+.2);nx.fillStyle=day?(q.p>3?'#ffc629':'#ff9fb6'):q.p>4?'#ffe08a':'#fff';if(day&&!q.big)nx.globalAlpha*=q.p>5?.95:.28;
       if(q.big)spark(nx,x,y,q.r*4.2*(.75+.25*Math.sin(s*3+q.p)));else{nx.beginPath();nx.arc(x,y,q.r,0,7);nx.fill()}}
   }
   if(pet.length){px.clearRect(0,0,pw,ph);pet=pet.filter(q=>q.y<ph+30);
@@ -56,14 +56,22 @@ const TUNE='G4 .75 G4 .25 A4 1 G4 1 C5 1 B4 2 G4 .75 G4 .25 A4 1 G4 1 D5 1 C5 2 
 const CH=[[1,'C3 G3 E4'],[4,'G3 B3 D4'],[7,'G3 B3 F4'],[10,'C3 G3 E4'],[13,'C3 G3 E4'],[16,'F3 A3 C4'],[19,'C3 G3 E4'],[21,'G3 B3 F4'],[22,'C3 G3 E4']];
 function ping(f,t,v,l){[[1,v],[2,v*.35],[4.02,v*.12]].forEach(([m,g])=>{const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f*m;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.006);a.gain.exponentialRampToValueAtTime(.0004,t+l/m**.5);o.connect(a).connect(master);o.start(t);o.stop(t+l)})}
 function tune(){const b=.56,t0=ac.currentTime+.15;let t=0;for(let i=0;i<TUNE.length;i+=2){ping(N[TUNE[i]]*2,t0+t*b,.16,1.9);t+=+TUNE[i+1]}CH.forEach(([q,c])=>c.split(' ').forEach((n,i)=>ping(N[n]*2,t0+(q+i)*b,.06,1.6)));timer=setTimeout(tune,(t+3)*b*1000)}
+function unlock(){ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}
 function music(on){
   if(on==playing)return;playing=on;clearTimeout(timer);
   if(on){ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);tune()}
   else if(master){master.gain.linearRampToValueAtTime(0,ac.currentTime+.4);const m=master;setTimeout(()=>m.disconnect(),500)}
-  $('#sound').setAttribute('aria-label','Music box');$('#sound').setAttribute('aria-pressed',on);
+  mark();
 }
-$('#sound').onclick=()=>music(!playing);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)music(false)});
+const mark=()=>{const on=playing||player.classList.contains('on');$('#sound').setAttribute('aria-pressed',on);$('#sound').setAttribute('aria-label',on?'Pause the music':'Play the music')};
+const tapeOn=()=>player.classList.contains('on');
+function tapePlay(){muted=false;if(cur<0){load(0);return}want=true;music(false);ytReady?yt.playVideo():loadYT()}
+function tapePause(){want=false;clearTimeout(check);ytReady&&yt.pauseVideo?.();music(false)}
+let muted=false,resume=false;
+$('#sound').onclick=()=>{if(tapeOn()||playing){muted=true;tapePause()}else tapePlay();setTimeout(mark,300)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){resume=tapeOn();if(resume||playing)tapePause()}else if(resume){resume=false;tapePlay()}});
+// a phone that refused the first start gets another chance on any tap
+document.addEventListener('click',e=>{if(want&&ytReady&&!tapeOn()&&cur>=0&&!e.target.closest('.player,#tracks,#sound'))yt.playVideo()});
 
 /* hero and midnight lock */
 const wake=$('#wake'),peek=/[?&]peek/.test(location.search),opens=+new Date(C.opensAt);
@@ -83,7 +91,7 @@ wake.onclick=()=>{
   if(document.body.classList.contains('open')){shower(26,at(wake));return}
   if(!ready()){hush=Date.now()+2500;setStage(bloom,1);wake.classList.add('nudge');$('#gateTitle').textContent='Nice try.';$('#gateSub').textContent='Come back at 12. I need my beauty sleep.';setTimeout(()=>{setStage(bloom,0);wake.classList.remove('nudge')},2400);return}
   openUp(bloom,480);wake.setAttribute('aria-label','Sunflower');document.body.classList.add('open');document.body.classList.remove('locked');
-  openT=performance.now();setTimeout(()=>shower(50,at(wake)),1500);$('#sound').hidden=false;music(true);
+  openT=performance.now();setTimeout(()=>shower(50,at(wake)),1500);$('#sound').hidden=false;unlock();load(0);
 };
 const at=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.3]};
 
@@ -137,23 +145,23 @@ $('.cas b').textContent=`${C.nickname}'s birthday mix`;now.textContent='Pick a s
 function loadYT(){if(window.YT||loadYT.on)return;loadYT.on=1;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
 window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,controls:1,disablekb:1,origin:location.origin},events:{
   onReady:()=>{ytReady=true;$('.yt iframe').tabIndex=-1;if(want)start()},
-  onStateChange:e=>{if(e.data==1){clearTimeout(check);player.classList.add('on');player.classList.remove('help');say()}else if(e.data==2)player.classList.remove('on');else if(e.data==0){player.classList.remove('on');load((cur+1)%songs.length)}},
-  onError:()=>{clearTimeout(check);player.classList.remove('on','help');say(true)}}})};
+  onStateChange:e=>{if(e.data==1){clearTimeout(check);player.classList.add('on');player.classList.remove('help');music(false);say();mark()}else if(e.data==2){player.classList.remove('on');mark()}else if(e.data==0){player.classList.remove('on');load((cur+1)%songs.length)}},
+  onError:()=>{clearTimeout(check);player.classList.remove('on','help');say(true);if(want&&!muted)music(true);mark()}}})};
 function say(bad){const q=songs[cur];if(!q)return;now.innerHTML=(bad?`This tape is stuck. `:`Now playing: <b>${esc(q[0])}</b>, ${esc(q[1])} `)+(bad?`<a href="https://www.youtube.com/watch?v=${q[2]}" target="_blank" rel="noopener">Listen to ${esc(q[0])} on YouTube</a>`:'')}
 function start(){want=true;if(!ytReady){loadYT();return}yt.loadVideoById(songs[cur][2]);clearTimeout(check);
   // some phones insist on a tap inside the player itself: show it only then
-  check=setTimeout(()=>{if(!player.classList.contains('on')){player.classList.add('help');now.textContent='Your phone wants one more tap: press play on the little screen.'}},6000)}
+  check=setTimeout(()=>{if(!player.classList.contains('on')){player.classList.add('help');if(scrollY<innerHeight&&!muted)music(true);now.textContent='Your phone wants one more tap: press play on the little screen.'}},6000)}
 function load(i){
-  music(false);const first=cur<0;cur=i;$$('#tracks button').forEach((x,k)=>x.classList.toggle('now',k==i));
+  music(false);cur=i;$$('#tracks button').forEach((x,k)=>x.classList.toggle('now',k==i));
   player.classList.remove('on');slot.classList.add('out');clunk();now.textContent='Changing the tape...';start();
   setTimeout(()=>{$('.cas b').textContent=songs[i][0];slot.classList.remove('out');setTimeout(clunk,380)},still?0:520);
 }
 $$('.key').forEach(k=>k.onclick=()=>{const a=k.dataset.a;clunk();k.classList.add('down');setTimeout(()=>k.classList.remove('down'),180);
-  if(a=='play'){if(cur<0)load(0);else{music(false);ytReady&&yt.playVideo?.()}}
-  if(a=='pause')ytReady&&yt.pauseVideo?.();
+  if(a=='play'){if(cur<0)load(0);else tapePlay()}
+  if(a=='pause')tapePause();
   if(a=='next')load((cur+1)%songs.length);if(a=='prev')load((cur-1+songs.length)%songs.length);
-  if(a=='stop'){want=false;clearTimeout(check);ytReady&&yt.stopVideo?.();player.classList.remove('on','help');slot.classList.add('out');cur=-1;$$('#tracks button').forEach(x=>x.classList.remove('now'));setTimeout(()=>{$('.cas b').textContent=`${C.nickname}'s birthday mix`;slot.classList.remove('out')},700);now.textContent='Pick a song and press play.'}});
-new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){loadYT();o.disconnect()}},{rootMargin:'900px'}).observe($('#mix'));
+  if(a=='stop'){want=false;setTimeout(mark,100);clearTimeout(check);ytReady&&yt.stopVideo?.();player.classList.remove('on','help');slot.classList.add('out');cur=-1;$$('#tracks button').forEach(x=>x.classList.remove('now'));setTimeout(()=>{$('.cas b').textContent=`${C.nickname}'s birthday mix`;slot.classList.remove('out')},700);now.textContent='Pick a song and press play.'}});
+loadYT(); // get the tape ready while she looks at the bud
 
 /* letter: envelope opens, page slides out and unfolds, and all of it in reverse */
 const env=$('#env'),sheet=$('#sheet'),page=$('.lined'),wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
@@ -208,15 +216,15 @@ function sunrise(){
   setTimeout(()=>{document.body.classList.add('day');
     $('.fin-text').innerHTML=`<h2>${esc(C.ending.title)}</h2><p>${esc(C.ending.text)}</p>`;
     $$('#field .fl').forEach((f,i)=>setTimeout(()=>openUp(f,520),700+rnd()*1800));
-    shower(80);setTimeout(()=>shower(60),4000);if(!player.classList.contains('on'))music(true)},900);
+    shower(80);setTimeout(()=>shower(60),4000);if(!tapeOn()&&!muted)tapePlay()},900);
 }
 const mic=$('#mic');if(!navigator.mediaDevices?.getUserMedia)mic.style.display='none';
 mic.onclick=async()=>{
-  const was=playing;music(false);if(player.classList.contains('on'))yt.pauseVideo();
+  const was=tapeOn()||playing;tapePause();
   try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     ac=ac||new(window.AudioContext||webkitAudioContext)();await ac.resume();
     const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);const d=new Uint8Array(1024);mic.textContent='Listening. Blow!';mic.disabled=true;
     let run=0;const iv=setInterval(()=>{an.getByteTimeDomainData(d);let s=0;for(const v of d)s+=(v-128)**2;const r=Math.sqrt(s/1024)/128;run=r>.13?run+1:0;if(run>=3){run=0;const c=candles.find(x=>!x.classList.contains('out'));c&&out(c)}},70);
     micOff=()=>{clearInterval(iv);st.getTracks().forEach(t=>t.stop())};
-  }catch(e){mic.textContent='No microphone. Tap the candles instead.';if(was)music(true)}
+  }catch(e){mic.textContent='No microphone. Tap the candles instead.';if(was)tapePlay()}
 };

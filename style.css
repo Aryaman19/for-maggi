@@ -6,7 +6,7 @@
 html{background:var(--night);-webkit-text-size-adjust:100%}
 body{font:400 1.0625rem/1.6 Mali,"Comic Sans MS",cursive;color:var(--ink);overflow-x:hidden}
 body.locked{overflow:hidden;height:100svh}
-body.locked main>section:not(#hero){display:none}
+body.locked main>section:not(#hero){visibility:hidden}
 h1,h2,h3{font-family:Brush,cursive;font-weight:400;line-height:1.02;text-wrap:balance}
 h2{font-size:clamp(2.5rem,7.5vw,4.25rem)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -218,3 +218,8 @@ body.day #petals{z-index:-1}
 .front::after{content:"";position:absolute;inset:0;background:linear-gradient(#2b235014,#0000 12% 88%,#2b235014)}
 .rear{transform:rotateX(180deg);background:linear-gradient(#efe9d8,#fbf8ee 30% 70%,#e9e2cf)}
 #food .menu-head{margin-bottom:4px}
+
+/* daylight, after the wish */
+body.day .hero-text h1{color:#b3204a;text-shadow:0 0 14px #fff,0 0 4px #fff}
+body.day .hero-text p,body.day #env>span{color:var(--ink);font-weight:700;text-shadow:0 0 12px #fff,0 0 4px #fff}
+body.day #env>span{font-weight:400}

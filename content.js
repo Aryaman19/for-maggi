@@ -50,7 +50,7 @@ const CONTENT = {
     hindi: [
       ["Khat",       "Navjot Ahuja",               "LUgpPmj6nR8"],
       ["Alfaaz",     "Hamza Malik, Zain Zohaib",   "cQq6iLF66Gc"],
-      ["Gehra Hua",  "Arijit Singh, from Dhurandhar", "0KYJPoGJcMc"]
+      ["Gehra Hua",  "Arijit Singh, from Dhurandhar", "GX9x62kFsVU"]
     ],
     harry: [
       ["Sunflower, Vol. 6", "Harry Styles", "tUUElxEGo0U"],
