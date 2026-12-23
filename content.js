@@ -27,27 +27,30 @@ const CONTENT = {
     "You're kind even when nobody is keeping score.",
     "You notice the small things everyone else walks past.",
     "You're strong on days when nobody claps for it. So here: clap, clap, clap.",
-    "You have excellent taste. Harry, roses, fries. Nothing to correct.",
+    "You have excellent taste. Harry, roses, matcha. Nothing to correct.",
     "You can be soft and unstoppable in the same afternoon.",
     "You don't have to do anything to be special. You just turn up as you."
   ],
 
   // Lines printed on the birthday bill.
   food: {
-    burger:  ["1 burger",       "extra everything"],
-    fries:   ["1 large fries",  "no sharing required"],
-    pizza:   ["1 pizza",        "last slice is yours"],
-    noodles: ["1 bowl Maggi",   "named after you, obviously"],
-    momos:   ["1 plate momos",  "extra chutney"],
-    shake:   ["1 thick shake",  "two straws, both yours"]
+    enchiladas:  ["1 enchiladas",              "extra cheese, obviously"],
+    pasta:       ["1 truffle tagliatelle",     "shave until you say stop"],
+    burrata:     ["1 burrata",                 "you get the first cut"],
+    tiramisu:    ["1 tiramisu",                "one spoon, no sharing"],
+    cheesecake:  ["1 burnt Basque cheesecake", "the good kind of burnt"],
+    croissant:   ["1 pistachio croissant",     "crumbs are allowed today"],
+    strawmatcha: ["1 iced strawberry matcha",  "photo first, then sip"],
+    matcha:      ["1 hot matcha latte",        "whisked, never rushed"],
+    hojicha:     ["1 iced hojicha latte",      "for the walk after"]
   },
 
   // YouTube video ids (the part after watch?v=)
   songs: {
     hindi: [
-      ["Kesariya",         "Arijit Singh",            "g6fnFALEseI"],
-      ["Raataan Lambiyan", "Jubin Nautiyal, Asees Kaur", "orYf6VDtj_k"],
-      ["Suraj Hua Maddham","Sonu Nigam, Alka Yagnik", "iqNS2Qe4pp0"]
+      ["Khat",       "Navjot Ahuja",               "LUgpPmj6nR8"],
+      ["Alfaaz",     "Hamza Malik, Zain Zohaib",   "cQq6iLF66Gc"],
+      ["Gehra Hua",  "Arijit Singh, from Dhurandhar", "0KYJPoGJcMc"]
     ],
     harry: [
       ["Sunflower, Vol. 6", "Harry Styles", "tUUElxEGo0U"],
@@ -56,10 +59,16 @@ const CONTENT = {
     ]
   },
 
+  // Shown once the candles are out
+  ending: {
+    title: "Happy birthday, Maggi",
+    text: "Your wish is on its way. The sunflowers heard it too, and every one of them turned to look at you."
+  },
+
   letter: [
     "Today has one job, and it's you.",
     "I hope someone saves you the last slice. I hope your favourite song comes on at exactly the right second. I hope you catch yourself in a mirror and see what the rest of us see: someone bright and warm and impossible to replace.",
-    "You don't need to be useful today, or sensible, or on time. Be loud. Eat the fries. Make a wish so big it's a little embarrassing.",
+    "You don't need to be useful today, or sensible, or on time. Be loud. Eat the tiramisu. Make a wish so big it's a little embarrassing.",
     "You deserve all of it. Not only on the 24th."
   ]
 };

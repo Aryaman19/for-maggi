@@ -120,20 +120,79 @@ keys.forEach(k=>{const b=document.createElement('button');b.innerHTML=pic(k);b.s
       setTimeout(()=>{$('#eater').classList.remove('chomp')},900)}};
   $('#tray').append(b)});
 
-/* mixtape */
-$('#deck').innerHTML=deckSticker().replace('dj','dj low')+cassette(`${esc(C.nickname)}'s birthday mix`);
+/* small sounds: tape clunk and paper rustle */
+function noise(dur,f,v,shape){if(!ac)return;const n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*shape(i/n);const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.7;g.gain.value=v;s.connect(q).connect(g).connect(ac.destination);s.start()}
+const clunk=()=>{noise(.07,900,.7,t=>(1-t)**3);setTimeout(()=>noise(.05,1900,.35,t=>(1-t)**4),70)};
+const rustle=(d=.55)=>{let k=0;noise(d,4200,.28,t=>{if(Math.random()<.004)k=.3+Math.random()*.7;k*=.9993;return k*Math.sin(Math.PI*t)})};
+
+/* mixtape: a real tape player. YouTube supplies the sound from inside it. */
+$('#deck').innerHTML=deck();
+const songs=[...C.songs.hindi,...C.songs.harry],player=$('.player'),slot=$('.slot'),now=$('#now');
+let cur=-1,yt=null,ytReady=false,want=false,check=0;
+$('.cas b').textContent=`${C.nickname}'s birthday mix`;now.textContent='Pick a song and press play.';
 [['Side A, for the feelings','hindi'],['Side B, for screaming along','harry']].forEach(([t,k])=>{
   $('#tracks').insertAdjacentHTML('beforeend',`<h3>${t}</h3>`);
-  C.songs[k].forEach(([n,a,id])=>{const b=document.createElement('button');b.innerHTML=`<b>${esc(n)}</b><small>${esc(a)}</small>`;
-    b.onclick=()=>{music(false);$$('#tracks button').forEach(x=>x.classList.toggle('now',x==b));
-      $('#deck').innerHTML=deckSticker()+`<div class="frame"><iframe title="${esc(n)}" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open in YouTube</a>`;
-      if(innerWidth<800)$('#deck').scrollIntoView({behavior:still?'auto':'smooth',block:'center'})};
-    $('#tracks').append(b)})});
+  C.songs[k].forEach(q=>{const i=songs.indexOf(q),b=document.createElement('button');b.innerHTML=`<b>${esc(q[0])}</b><small>${esc(q[1])}</small>`;
+    b.onclick=()=>{load(i);if(innerWidth<800)player.scrollIntoView({behavior:still?'auto':'smooth',block:'center'})};$('#tracks').append(b)})});
+function loadYT(){if(window.YT||loadYT.on)return;loadYT.on=1;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,controls:1,disablekb:1,origin:location.origin},events:{
+  onReady:()=>{ytReady=true;$('.yt iframe').tabIndex=-1;if(want)start()},
+  onStateChange:e=>{if(e.data==1){clearTimeout(check);player.classList.add('on');player.classList.remove('help');say()}else if(e.data==2)player.classList.remove('on');else if(e.data==0){player.classList.remove('on');load((cur+1)%songs.length)}},
+  onError:()=>{clearTimeout(check);player.classList.remove('on','help');say(true)}}})};
+function say(bad){const q=songs[cur];if(!q)return;now.innerHTML=(bad?`This tape is stuck. `:`Now playing: <b>${esc(q[0])}</b>, ${esc(q[1])} `)+(bad?`<a href="https://www.youtube.com/watch?v=${q[2]}" target="_blank" rel="noopener">Listen to ${esc(q[0])} on YouTube</a>`:'')}
+function start(){want=true;if(!ytReady){loadYT();return}yt.loadVideoById(songs[cur][2]);clearTimeout(check);
+  // some phones insist on a tap inside the player itself: show it only then
+  check=setTimeout(()=>{if(!player.classList.contains('on')){player.classList.add('help');now.textContent='Your phone wants one more tap: press play on the little screen.'}},6000)}
+function load(i){
+  music(false);const first=cur<0;cur=i;$$('#tracks button').forEach((x,k)=>x.classList.toggle('now',k==i));
+  player.classList.remove('on');slot.classList.add('out');clunk();now.textContent='Changing the tape...';start();
+  setTimeout(()=>{$('.cas b').textContent=songs[i][0];slot.classList.remove('out');setTimeout(clunk,380)},still?0:520);
+}
+$$('.key').forEach(k=>k.onclick=()=>{const a=k.dataset.a;clunk();k.classList.add('down');setTimeout(()=>k.classList.remove('down'),180);
+  if(a=='play'){if(cur<0)load(0);else{music(false);ytReady&&yt.playVideo?.()}}
+  if(a=='pause')ytReady&&yt.pauseVideo?.();
+  if(a=='next')load((cur+1)%songs.length);if(a=='prev')load((cur-1+songs.length)%songs.length);
+  if(a=='stop'){want=false;clearTimeout(check);ytReady&&yt.stopVideo?.();player.classList.remove('on','help');slot.classList.add('out');cur=-1;$$('#tracks button').forEach(x=>x.classList.remove('now'));setTimeout(()=>{$('.cas b').textContent=`${C.nickname}'s birthday mix`;slot.classList.remove('out')},700);now.textContent='Pick a song and press play.'}});
+new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){loadYT();o.disconnect()}},{rootMargin:'900px'}).observe($('#mix'));
 
-/* letter */
-const env=$('#env'),let_=$('.lined');env.innerHTML=pic('envelope')+'<span>Open your letter</span>';
-let_.innerHTML=`<p class="big">Dear ${esc(C.nickname)},</p>${C.letter.map(p=>`<p>${esc(p)}</p>`).join('')}<p class="big">Happy birthday, ${esc(C.name)}.</p><p class="big">${esc(C.from)}</p>`;
-env.onclick=()=>{env.hidden=true;env.style.display='none';let_.hidden=false;let_.tabIndex=-1;let_.focus({preventScroll:true})};
+/* letter: envelope opens, page slides out and unfolds, and all of it in reverse */
+const env=$('#env'),sheet=$('#sheet'),page=$('.lined'),wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
+env.innerHTML=envelope()+'<span>Open your letter</span>';const E=$('.env',env);let busy=false;
+page.innerHTML=`<p class="big">Dear ${esc(C.nickname)},</p>${C.letter.map(p=>`<p>${esc(p)}</p>`).join('')}<p class="big">Happy birthday, ${esc(C.name)}.</p><p class="big">${esc(C.from)}</p>`;
+async function fold(open){
+  if(still)return;
+  const H=page.offsetHeight,h=Math.ceil(H/3),w=document.createElement('div');w.className='fold';w.setAttribute('aria-hidden','true');
+  const face=n=>{const f=document.createElement('div');f.className='front';f.style.height=h+'px';const c=page.cloneNode(true);c.style.cssText=`position:absolute;left:0;right:0;top:${-n*h}px;height:${H}px`;f.append(c);return f};
+  const leaf=n=>{const l=document.createElement('div');l.className='leaf';l.style.cssText=`height:${h}px;top:${n?h:0}px`;l.append(face(n));if(n){const b=document.createElement('div');b.className='rear';l.append(b)}return l};
+  const a=leaf(0),b=leaf(1),c=leaf(2);b.append(c);a.append(b);w.append(a);w.style.height=(open?h:H)+'px';
+  page.style.display='none';sheet.classList.add('folding');sheet.insertBefore(w,page);
+  const o={duration:750,fill:'both',easing:'cubic-bezier(.45,.05,.3,1)'},B=['rotateX(179deg)','rotateX(0)'],D=['rotateX(-178deg)','rotateX(0)'];
+  const go=(el,k,delay)=>el.animate((open?k:[...k].reverse()).map(t=>({transform:t})),{...o,delay});
+  const g=(k,delay)=>w.animate((open?k:[...k].reverse()).map(x=>({height:x+'px'})),{duration:750,easing:o.easing,delay,fill:'forwards'});
+  c.style.transform=open?D[0]:D[1];b.style.transform=open?B[0]:B[1];
+  if(open){rustle();go(b,B,0);g([h,2*h],0);go(c,D,650);setTimeout(rustle,650);g([2*h,H],650)}
+  else{rustle();go(c,D,0);g([2*h,H],0);go(b,B,650);setTimeout(rustle,650);g([h,2*h],650)}
+  await wait(1450);w.remove();page.style.display='';sheet.classList.remove('folding');
+}
+async function openLetter(){
+  if(busy)return;busy=true;env.setAttribute('aria-expanded','true');
+  rustle(.4);E.classList.add('lift');await wait(750);
+  rustle(.6);E.classList.add('rise');await wait(900);
+  E.classList.add('gone');await wait(350);
+  env.style.display='none';sheet.hidden=false;
+  if(!still)sheet.scrollIntoView({behavior:'smooth',block:'start'});
+  await fold(true);sheet.classList.add('ready');page.tabIndex=-1;page.focus({preventScroll:true});busy=false;
+}
+async function closeLetter(){
+  if(busy)return;busy=true;sheet.classList.remove('ready');
+  sheet.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});await wait(500);
+  await fold(false);sheet.hidden=true;env.style.display='';env.scrollIntoView({behavior:'auto',block:'center'});
+  await wait(60);E.classList.remove('gone');await wait(350);
+  rustle(.6);E.classList.remove('rise');await wait(900);
+  rustle(.4);E.classList.remove('lift');await wait(700);
+  env.setAttribute('aria-expanded','false');$('span',env).textContent='Read it again';env.focus({preventScroll:true});busy=false;
+}
+env.onclick=openLetter;$('.x').onclick=closeLetter;$('.shutit').onclick=closeLetter;
 
 /* finale */
 $('#cake').innerHTML=cake();
@@ -147,13 +206,13 @@ candles.forEach(c=>c.onclick=()=>out(c));
 function sunrise(){
   micOff();$('#mic').style.visibility='hidden';
   setTimeout(()=>{document.body.classList.add('day');
-    $('.fin-text').innerHTML=`<h2>Good morning, birthday girl</h2><p>Sunflowers always turn to face the brightest thing around. Look who they picked.</p>`;
+    $('.fin-text').innerHTML=`<h2>${esc(C.ending.title)}</h2><p>${esc(C.ending.text)}</p>`;
     $$('#field .fl').forEach((f,i)=>setTimeout(()=>openUp(f,520),700+rnd()*1800));
-    shower(80);setTimeout(()=>shower(60),4000);if(!$('#deck iframe'))music(true)},900);
+    shower(80);setTimeout(()=>shower(60),4000);if(!player.classList.contains('on'))music(true)},900);
 }
 const mic=$('#mic');if(!navigator.mediaDevices?.getUserMedia)mic.style.display='none';
 mic.onclick=async()=>{
-  const was=playing;music(false);
+  const was=playing;music(false);if(player.classList.contains('on'))yt.pauseVideo();
   try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     ac=ac||new(window.AudioContext||webkitAudioContext)();await ac.resume();
     const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);const d=new Uint8Array(1024);mic.textContent='Listening. Blow!';mic.disabled=true;
